@@ -42,7 +42,7 @@ private fun CommitCommandEx.nativeCall(dir: File) {
         "commit",
         "--quiet",
         "-m",
-        message.replace("\"", "\\\"")
+        message
     )
 
     if (author != null) {

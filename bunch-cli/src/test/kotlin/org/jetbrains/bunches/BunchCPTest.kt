@@ -76,6 +76,24 @@ class BunchCPTest : BunchBaseTest() {
     }
 
     @Test
+    fun cpPreservesQuotesAndLiteralBackslashes() {
+        val file = createAndAddFile("file")
+        val initial = commitCurrentChanges()
+        val message = """Keep "quotes", \"literal escapes\" and C:\temp\file"""
+        val source = writeTextAndCommitChanges(file, "updated", message)
+
+        runCPWithRedirectedOutput(initial, source, "234")
+
+        val log = ProcessBuilder("git", "log", "-1", "--format=format:%B")
+            .directory(directory)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start()
+        val output = log.inputStream.bufferedReader().use { it.readText() }
+        assertEquals(0, log.waitFor(), output)
+        assertEquals("234: $message\n", output)
+    }
+
+    @Test
     fun oneCommitExistingFileCPTest() {
         val mainFile = createAndAddFile("file")
         val bunchFile = createAndAddFile("file.234")
